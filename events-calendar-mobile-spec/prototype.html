@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluxer Events Calendar Mobile Spec</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212b;
+      --muted: #5f6f7d;
+      --quiet: #8995a1;
+      --line: #d8e0e7;
+      --line-strong: #b7c4ce;
+      --page: #f5f7f9;
+      --surface: #ffffff;
+      --surface-2: #f9fbfc;
+      --teal: #0c746d;
+      --teal-dark: #075c56;
+      --teal-soft: #e6f4f2;
+      --blue: #315f9d;
+      --blue-soft: #eaf1fb;
+      --amber: #a35e13;
+      --amber-soft: #fbf0df;
+      --red: #a4433d;
+      --red-soft: #f9e8e6;
+      --green: #2f6c43;
+      --green-soft: #e8f4eb;
+      --shadow: 0 20px 45px rgba(23, 33, 43, 0.12);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 52px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+      gap: 24px;
+      align-items: end;
+      padding: 18px 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 760px;
+      font-size: 42px;
+      line-height: 1.08;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: 25px;
+      line-height: 1.2;
+      font-weight: 730;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      font-size: 16px;
+      line-height: 1.25;
+      font-weight: 720;
+      letter-spacing: 0;
+    }
+
+    p {
+      color: var(--muted);
+    }
+
+    .summary {
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary p {
+      color: var(--ink);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta {
+      min-height: 72px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .meta span {
+      display: block;
+      color: var(--quiet);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .meta strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .section {
+      margin-top: 34px;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 0.42fr);
+      gap: 22px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      padding: 5px 10px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .tag.teal {
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      border-color: #b7dcd7;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .phone-card {
+      display: grid;
+      gap: 12px;
+    }
+
+    .caption {
+      display: grid;
+      gap: 4px;
+      min-height: 74px;
+    }
+
+    .caption span {
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 760;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .caption p {
+      font-size: 13px;
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 360px;
+      min-width: 0;
+      margin: 0 auto;
+      aspect-ratio: 9 / 19.5;
+      border-radius: 30px;
+      padding: 10px;
+      background: #111923;
+      box-shadow: var(--shadow);
+    }
+
+    .screen {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 23px;
+      background: var(--surface);
+    }
+
+    .statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 31px;
+      padding: 8px 16px 5px;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .appbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .icon-btn,
+    .small-icon {
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+    }
+
+    .small-icon {
+      width: 26px;
+      height: 26px;
+    }
+
+    .icon {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .app-title {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .app-title strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 15px;
+    }
+
+    .app-title span {
+      display: block;
+      overflow: hidden;
+      color: var(--quiet);
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .content {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 14px;
+      background: var(--surface-2);
+    }
+
+    .date-rail {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .date-pill {
+      min-height: 54px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 7px 4px;
+      text-align: center;
+    }
+
+    .date-pill span {
+      display: block;
+      color: var(--quiet);
+      font-size: 10px;
+      font-weight: 720;
+    }
+
+    .date-pill strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 17px;
+    }
+
+    .date-pill.active {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .event-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .event-card,
+    .panel,
+    .sheet-card,
+    .admin-row,
+    .journal-row {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .event-card {
+      display: grid;
+      gap: 9px;
+      padding: 11px;
+    }
+
+    .event-card.ended {
+      opacity: 0.58;
+    }
+
+    .event-top {
+      display: flex;
+      gap: 8px;
+      align-items: start;
+      justify-content: space-between;
+    }
+
+    .event-top strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .event-top span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      font-size: 11px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .badge.amber {
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .badge.blue {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .badge.red {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .avatars {
+      display: flex;
+      align-items: center;
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      margin-left: -6px;
+      border: 2px solid var(--surface);
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .avatar:first-child {
+      margin-left: 0;
+    }
+
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 82%;
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line);
+      border-radius: 18px 18px 0 0;
+      background: var(--surface);
+      box-shadow: 0 -18px 35px rgba(23, 33, 43, 0.14);
+    }
+
+    .grabber {
+      width: 38px;
+      height: 4px;
+      margin: 9px auto 7px;
+      border-radius: 999px;
+      background: var(--line-strong);
+    }
+
+    .sheet-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 0 14px 12px;
+    }
+
+    .sheet h3 {
+      font-size: 19px;
+      margin-bottom: 4px;
+    }
+
+    .sheet-card {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    .sticky-actions {
+      display: flex;
+      gap: 9px;
+      padding: 10px 14px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .btn.danger {
+      border-color: var(--red);
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn.full {
+      width: 100%;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 10px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .segmented button {
+      min-width: 0;
+      min-height: 31px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 760;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .form-stack {
+      display: grid;
+      gap: 9px;
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 720;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .field textarea {
+      min-height: 76px;
+      resize: none;
+    }
+
+    .toggle-row,
+    .admin-row,
+    .journal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px;
+    }
+
+    .toggle-row div,
+    .admin-row div,
+    .journal-row div {
+      min-width: 0;
+    }
+
+    .toggle-row strong,
+    .admin-row strong,
+    .journal-row strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .toggle-row span,
+    .admin-row span,
+    .journal-row span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .switch {
+      position: relative;
+      flex: 0 0 auto;
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--line-strong);
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(23, 33, 43, 0.22);
+    }
+
+    .switch.on {
+      background: var(--teal);
+    }
+
+    .switch.on::after {
+      transform: translateX(18px);
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .step {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--line);
+    }
+
+    .step.done {
+      background: var(--teal);
+    }
+
+    .journal-list,
+    .admin-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .guest-stage {
+      display: none;
+      gap: 10px;
+    }
+
+    .guest-stage.active {
+      display: grid;
+    }
+
+    .notice {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--blue-soft);
+      color: var(--blue);
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .notice.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .notice.red {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .admin-toolbar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .audit {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .audit-item {
+      display: grid;
+      grid-template-columns: 9px minmax(0, 1fr);
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      margin-top: 4px;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .matrix-card {
+      min-height: 142px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 14px;
+    }
+
+    .matrix-card strong {
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .matrix-card p {
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .section-head {
+        grid-template-columns: 1fr;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .matrix {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .page {
+        width: calc(100% - 24px);
+        max-width: 390px;
+        padding-top: 18px;
+      }
+
+      h1 {
+        font-size: 29px;
+        overflow-wrap: anywhere;
+      }
+
+      .tag-row {
+        gap: 6px;
+      }
+
+      .tag {
+        min-height: 28px;
+        padding: 4px 9px;
+        font-size: 12px;
+      }
+
+      .meta-grid,
+      .grid,
+      .matrix {
+        grid-template-columns: 1fr;
+      }
+
+      .caption {
+        min-height: 0;
+      }
+
+      .phone {
+        max-width: min(100%, 338px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="summary">
+        <h1>Events and calendar mobile design spec</h1>
+        <p>A compact review package for Fluxer mobile calendars, event RSVP, event creation, external guest entry, and admin safety flows.</p>
+        <div class="tag-row">
+          <span class="tag teal">Issue #3</span>
+          <span class="tag">Mobile first</span>
+          <span class="tag">Server-aware</span>
+          <span class="tag">Admin safety</span>
+        </div>
+      </div>
+      <div class="meta-grid">
+        <div class="meta"><span>Bounty</span><strong>Events / Calendar</strong></div>
+        <div class="meta"><span>Surface</span><strong>iOS and Android web app</strong></div>
+        <div class="meta"><span>Prototype</span><strong>Static HTML</strong></div>
+        <div class="meta"><span>Dependencies</span><strong>None</strong></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Mobile screens</h2>
+          <p>Six screens cover the member, creator, guest, and moderator paths from the issue brief. The UI keeps event actions close to the calendar while separating dense creation and safety work into full-screen flows.</p>
+        </div>
+        <p>Use these as decision frames rather than final production pixels. The companion interaction map lists permissions, audit events, and API objects that should back the UI.</p>
+      </div>
+
+      <div class="grid">
+        <article class="phone-card">
+          <div class="caption">
+            <span>01 / Community calendar</span>
+            <h3>Calendar channel sits above rooms</h3>
+            <p>Date rail, local times, location access, attendee preview, and ended states are visible without opening a detail view.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="statusbar"><span>9:41</span><span>5G 84%</span></div>
+              <div class="appbar">
+                <button class="icon-btn" aria-label="Back">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <div class="app-title"><strong>Kubuntu Calendar</strong><span>Events in local time</span></div>
+                <button class="icon-btn" aria-label="Create event">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+              </div>
+              <div class="content">
+                <div class="date-rail">
+                  <div class="date-pill"><span>Thu</span><strong>18</strong></div>
+                  <div class="date-pill"><span>Fri</span><strong>19</strong></div>
+                  <div class="date-pill active"><span>Sat</span><strong>20</strong></div>
+                  <div class="date-pill"><span>Sun</span><strong>21</strong></div>
+                  <div class="date-pill"><span>Mon</span><strong>22</strong></div>
+                </div>
+                <div class="event-list">
+                  <div class="event-card">
+                    <div class="event-top">
+                      <div><strong>Super smash bros tournament</strong><span>10:00 PM - 3:00 AM</span></div>
+                      <span class="badge blue">Going</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="small-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0z"/></svg></span>
+                      Gaming voice channel
+                    </div>
+                    <div class="detail-row">
+                      <div class="avatars"><span class="avatar">M</span><span class="avatar">H</span><span class="avatar">J</span></div>
+                      18 attending
+                    </div>
+                  </div>
+                  <div class="event-card">
+                    <div class="event-top">
+                      <div><strong>Karaoke night</strong><span>8:30 PM - 10:00 PM</span></div>
+                      <span class="badge">Open</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="small-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 18V6M8 10a4 4 0 0 1 8 0v3a4 4 0 0 1-8 0z"/></svg></span>
+                      Karaoke voice channel
+                    </div>
+                  </div>
+                  <div class="event-card ended">
+                    <div class="event-top">
+                      <div><strong>Release watch party</strong><span>4:00 PM - 5:00 PM</span></div>
+                      <span class="badge amber">Ended</span>
+                    </div>
+                    <div class="detail-row">Completed events stay visible but read-only.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="caption">
+            <span>02 / Event detail</span>
+            <h3>Bottom sheet keeps context</h3>
+            <p>The sticky RSVP action works from community calendar and My Journal. Inaccessible locations are disabled, not hidden.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="statusbar"><span>9:41</span><span>5G 84%</span></div>
+              <div class="appbar">
+                <button class="icon-btn" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <div class="app-title"><strong>Kubuntu Calendar</strong><span>Saturday, June 20</span></div>
+                <button class="icon-btn" aria-label="Share"><svg class="icon" viewBox="0 0 24 24"><path d="M16 8l-4-4-4 4M12 4v12M5 14v4h14v-4"/></svg></button>
+              </div>
+              <div class="content">
+                <div class="event-card">
+                  <div class="event-top">
+                    <div><strong>Super smash bros tournament</strong><span>10:00 PM - 3:00 AM</span></div>
+                    <span class="badge blue">Going</span>
+                  </div>
+                  <div class="detail-row">Tap event to open details.</div>
+                </div>
+              </div>
+              <div class="sheet">
+                <div class="grabber"></div>
+                <div class="sheet-body">
+                  <h3>Super smash bros tournament</h3>
+                  <p>Hosted by Hazel in Kubuntu. Starts in 2h 18m.</p>
+                  <div class="sheet-card">
+                    <div class="detail-row"><span class="small-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M7 3v4M17 3v4M4 8h16M6 5h12a2 2 0 0 1 2 2v12H4V7a2 2 0 0 1 2-2z"/></svg></span>Sat, Jun 20, 10:00 PM - 3:00 AM</div>
+                    <div class="detail-row"><span class="small-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0z"/></svg></span>Gaming voice channel</div>
+                    <div class="detail-row"><span class="small-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v18M4 8h16M4 16h16"/></svg></span>Notifications at 1h and 5m</div>
+                  </div>
+                  <div class="sheet-card">
+                    <div class="event-top">
+                      <div><strong>Attendees</strong><span>18 going, including you</span></div>
+                      <div class="avatars"><span class="avatar">M</span><span class="avatar">H</span><span class="avatar">J</span></div>
+                    </div>
+                  </div>
+                  <div class="notice amber">If the linked channel is private, show the event but disable the join row with access copy.</div>
+                </div>
+                <div class="sticky-actions">
+                  <button class="btn primary full" id="rsvpButton"><svg class="icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span>I'm Going</span></button>
+                  <button class="btn primary" aria-label="Join"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="caption">
+            <span>03 / Create event</span>
+            <h3>Stepped flow prevents form overload</h3>
+            <p>Creation uses a full-screen flow with schedule, location, repeat, password, temporary guests, and final review.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="statusbar"><span>9:41</span><span>5G 84%</span></div>
+              <div class="appbar">
+                <button class="icon-btn" aria-label="Close"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                <div class="app-title"><strong>Create event</strong><span>Step 4 of 5: Access</span></div>
+              </div>
+              <div class="content">
+                <div class="stepper"><span class="step done"></span><span class="step done"></span><span class="step done"></span><span class="step done"></span><span class="step"></span></div>
+                <div class="form-stack">
+                  <div class="field">
+                    <label for="eventTitle">Event title</label>
+                    <input id="eventTitle" value="Karaoke night">
+                  </div>
+                  <div class="field">
+                    <label for="eventLocation">Location</label>
+                    <select id="eventLocation"><option>Karaoke voice channel</option><option>External link</option></select>
+                  </div>
+                  <div class="toggle-row panel">
+                    <div><strong>Repeat event</strong><span>Never, daily, weekly, monthly</span></div>
+                    <span class="switch"></span>
+                  </div>
+                  <div class="toggle-row panel">
+                    <div><strong>Password for guests</strong><span>Affects temporary external access only</span></div>
+                    <span class="switch on"></span>
+                  </div>
+                  <div class="toggle-row panel">
+                    <div><strong>Temporary guests</strong><span>Cookie account scoped to this event</span></div>
+                    <span class="switch on"></span>
+                  </div>
+                  <div class="field">
+                    <label for="eventDescription">Description</label>
+                    <textarea id="eventDescription">Bring two songs and warm up before joining.</textarea>
+                  </div>
+                  <button class="btn primary full">Review event</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="caption">
+            <span>04 / My Journal</span>
+            <h3>Personal calendar mirrors community state</h3>
+            <p>Subscribed events remain manageable outside the community channel, with reminders and live join states preserved.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="statusbar"><span>9:41</span><span>5G 84%</span></div>
+              <div class="appbar">
+                <button class="icon-btn" aria-label="Menu"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+                <div class="app-title"><strong>My Journal</strong><span>Calendar</span></div>
+                <button class="icon-btn" aria-label="Export"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 15v4h14v-4"/></svg></button>
+              </div>
+              <div class="content">
+                <div class="journal-list">
+                  <div class="journal-row">
+                    <div><strong>Super smash bros tournament</strong><span>Today, 10:00 PM - reminder in 1h</span></div>
+                    <span class="badge blue">Going</span>
+                  </div>
+                  <div class="journal-row">
+                    <div><strong>Karaoke night</strong><span>Tomorrow, 8:30 PM - Kubuntu</span></div>
+                    <span class="badge">Open</span>
+                  </div>
+                  <div class="journal-row">
+                    <div><strong>Community town hall</strong><span>Live now - Main voice</span></div>
+                    <span class="badge blue">Join</span>
+                  </div>
+                  <div class="journal-row" style="opacity:.58">
+                    <div><strong>Release watch party</strong><span>Ended today at 5:00 PM</span></div>
+                    <span class="badge amber">Done</span>
+                  </div>
+                </div>
+                <div class="sheet-card">
+                  <strong>Calendar export</strong>
+                  <p>Subscription feed is separate from one-event guest invite links.</p>
+                  <div class="admin-toolbar">
+                    <button class="btn">Subscribe feed</button>
+                    <button class="btn">Copy event</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="caption">
+            <span>05 / External guest</span>
+            <h3>Invite links are time and password gated</h3>
+            <p>State buttons below demonstrate how one shared event link changes before, during, and after the event window.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="statusbar"><span>9:41</span><span>5G 84%</span></div>
+              <div class="appbar">
+                <div class="app-title"><strong>Join Fluxer event</strong><span>Shared by Joey</span></div>
+              </div>
+              <div class="content">
+                <div class="segmented" id="guestTabs">
+                  <button class="active" data-stage="early">Early</button>
+                  <button data-stage="live">Live</button>
+                  <button data-stage="locked">Lock</button>
+                  <button data-stage="ended">Ended</button>
+                </div>
+                <div class="guest-stage active" data-panel="early">
+                  <div class="notice amber">This event starts Sat, Jun 20 at 9:00 PM. Check back when it is live.</div>
+                  <div class="sheet-card"><strong>Game night voice</strong><p>Temporary guests cannot join before the scheduled window.</p></div>
+                </div>
+                <div class="guest-stage" data-panel="live">
+                  <div class="notice">The room is live. Sign in or choose a temporary display name.</div>
+                  <div class="field"><label for="guestName">Display name</label><input id="guestName" value="Joey's friend"></div>
+                  <button class="btn primary full">Join muted with camera off</button>
+                </div>
+                <div class="guest-stage" data-panel="locked">
+                  <div class="notice amber">This event requires a password before temporary entry.</div>
+                  <div class="field"><label for="guestPassword">Event password</label><input id="guestPassword" type="password" value="karaoke"></div>
+                  <button class="btn primary full">Continue</button>
+                </div>
+                <div class="guest-stage" data-panel="ended">
+                  <div class="notice red">This event is over. Ask Joey for a new invite.</div>
+                  <div class="sheet-card"><strong>After leaving</strong><p>Temporary guests can convert to a full account and send Joey a friend request.</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="caption">
+            <span>06 / Admin safety</span>
+            <h3>Moderators see safety-only metadata</h3>
+            <p>Admin review exposes creator, editors, attendees, temporary accounts, password state, exports, and audit trail.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="statusbar"><span>9:41</span><span>5G 84%</span></div>
+              <div class="appbar">
+                <button class="icon-btn" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <div class="app-title"><strong>Admin event review</strong><span>Karaoke night</span></div>
+              </div>
+              <div class="content">
+                <div class="admin-list">
+                  <div class="admin-row"><div><strong>Creator</strong><span>Hazel, user 1488</span></div><span class="badge">Owner</span></div>
+                  <div class="admin-row"><div><strong>Linked channel</strong><span>Karaoke voice, channel 4421</span></div><span class="badge blue">Open</span></div>
+                  <div class="admin-row"><div><strong>Temporary accounts</strong><span>3 created, 2 currently in call</span></div><span class="badge amber">Scoped</span></div>
+                  <div class="admin-row"><div><strong>Password</strong><span>Enabled, changed 12 minutes ago</span></div><span class="badge red">Audit</span></div>
+                </div>
+                <div class="admin-toolbar">
+                  <button class="btn">Edit event</button>
+                  <button class="btn danger">Delete</button>
+                </div>
+                <div class="audit">
+                  <div class="audit-item"><span class="dot"></span><span>Hazel created event from mobile</span></div>
+                  <div class="audit-item"><span class="dot"></span><span>Joey exported single-event invite</span></div>
+                  <div class="audit-item"><span class="dot"></span><span>Temporary guest "Riley" joined</span></div>
+                  <div class="audit-item"><span class="dot"></span><span>Password updated by moderator Alex</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Implementation matrix</h2>
+          <p>These are the main backend and product decisions surfaced by the mobile flows.</p>
+        </div>
+      </div>
+      <div class="matrix">
+        <div class="matrix-card"><strong>Permissions</strong><p>Calendar visibility inherits channel visibility. Create and manage events become role-level permissions.</p></div>
+        <div class="matrix-card"><strong>Auditability</strong><p>Creation, edits, exports, password updates, RSVP changes, and temporary guest actions emit audit rows.</p></div>
+        <div class="matrix-card"><strong>External access</strong><p>Calendar feeds and one-event invite links are separate resources with separate revocation and logging.</p></div>
+        <div class="matrix-card"><strong>Temporary accounts</strong><p>Guest accounts are cookie-backed, event-scoped, admin-visible, and restricted to the linked voice channel.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const rsvpButton = document.getElementById("rsvpButton");
+    let going = true;
+    rsvpButton.addEventListener("click", () => {
+      going = !going;
+      rsvpButton.querySelector("span").textContent = going ? "I'm Going" : "Not Going";
+      rsvpButton.classList.toggle("primary", going);
+    });
+
+    const guestTabs = document.getElementById("guestTabs");
+    const stageButtons = [...guestTabs.querySelectorAll("button")];
+    const panels = [...document.querySelectorAll("[data-panel]")];
+    guestTabs.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-stage]");
+      if (!button) return;
+      stageButtons.forEach((item) => item.classList.toggle("active", item === button));
+      panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === button.dataset.stage));
+    });
+  </script>
+</body>
+</html>
