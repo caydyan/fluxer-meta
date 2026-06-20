@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluxer Threads Mobile Spec</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212b;
+      --muted: #607080;
+      --quiet: #8996a3;
+      --page: #f5f7f9;
+      --surface: #ffffff;
+      --surface-2: #f9fbfc;
+      --line: #d8e1e8;
+      --line-strong: #b9c6d0;
+      --teal: #0b746d;
+      --teal-dark: #075b55;
+      --teal-soft: #e6f4f2;
+      --blue: #315f9d;
+      --blue-soft: #eaf1fb;
+      --amber: #a55f13;
+      --amber-soft: #fbf0df;
+      --red: #a5433d;
+      --red-soft: #f9e8e6;
+      --shadow: 0 20px 45px rgba(23, 33, 43, 0.12);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 760px;
+      font-size: 42px;
+      line-height: 1.08;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: 25px;
+      line-height: 1.2;
+      font-weight: 730;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      font-size: 16px;
+      line-height: 1.25;
+      font-weight: 720;
+      letter-spacing: 0;
+    }
+
+    p {
+      color: var(--muted);
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 52px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+      gap: 24px;
+      align-items: end;
+      padding: 18px 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .summary {
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary p {
+      color: var(--ink);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta {
+      min-height: 72px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .meta span {
+      display: block;
+      color: var(--quiet);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .meta strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      padding: 5px 10px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .tag.teal {
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      border-color: #b7dcd7;
+    }
+
+    .section {
+      margin-top: 34px;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 0.42fr);
+      gap: 22px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .phone-card {
+      display: grid;
+      gap: 12px;
+    }
+
+    .caption {
+      display: grid;
+      gap: 4px;
+      min-height: 78px;
+    }
+
+    .caption span {
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 760;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .caption p {
+      font-size: 13px;
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 360px;
+      min-width: 0;
+      margin: 0 auto;
+      aspect-ratio: 9 / 19.5;
+      border-radius: 30px;
+      padding: 10px;
+      background: #111923;
+      box-shadow: var(--shadow);
+    }
+
+    .screen {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 23px;
+      background: var(--surface);
+    }
+
+    .statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 31px;
+      padding: 8px 16px 5px;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .appbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .app-title {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .app-title strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 15px;
+    }
+
+    .app-title span {
+      display: block;
+      overflow: hidden;
+      color: var(--quiet);
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .icon-btn,
+    .small-icon {
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+    }
+
+    .small-icon {
+      width: 26px;
+      height: 26px;
+    }
+
+    .icon {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .content {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 14px;
+      background: var(--surface-2);
+    }
+
+    .message-list,
+    .drawer-list,
+    .thread-list,
+    .admin-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .message,
+    .thread-card,
+    .panel,
+    .drawer-row,
+    .thread-row,
+    .admin-row {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .message {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+    }
+
+    .message-head,
+    .row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .message-head strong,
+    .row-head strong {
+      font-size: 13px;
+    }
+
+    .message-head span,
+    .row-head span {
+      color: var(--quiet);
+      font-size: 11px;
+    }
+
+    .avatar {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .action-rail {
+      display: flex;
+      gap: 7px;
+      padding-top: 3px;
+    }
+
+    .rail-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 31px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 720;
+    }
+
+    .rail-btn.primary {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+    }
+
+    .thread-card {
+      position: relative;
+      display: grid;
+      gap: 7px;
+      margin-left: 22px;
+      padding: 10px;
+      border-color: var(--teal);
+      box-shadow: inset 3px 0 0 var(--teal);
+    }
+
+    .thread-card::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: -12px;
+      width: 18px;
+      height: 28px;
+      border-left: 2px solid var(--line-strong);
+      border-bottom: 2px solid var(--line-strong);
+      border-radius: 0 0 0 7px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      font-size: 11px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .badge.blue {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .badge.amber {
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .badge.red {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 84%;
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line);
+      border-radius: 18px 18px 0 0;
+      background: var(--surface);
+      box-shadow: 0 -18px 35px rgba(23, 33, 43, 0.14);
+    }
+
+    .grabber {
+      width: 38px;
+      height: 4px;
+      margin: 9px auto 7px;
+      border-radius: 999px;
+      background: var(--line-strong);
+    }
+
+    .sheet-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 0 14px 12px;
+    }
+
+    .sheet h3 {
+      font-size: 19px;
+      margin-bottom: 4px;
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+      margin-top: 10px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 720;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .notice {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--amber-soft);
+      color: var(--amber);
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .sticky-actions {
+      display: flex;
+      gap: 9px;
+      padding: 10px 14px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .btn.danger {
+      border-color: var(--red);
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn.full {
+      flex: 1;
+      width: 100%;
+    }
+
+    .parent-context {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: inset 3px 0 0 var(--line-strong);
+    }
+
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .composer input {
+      flex: 1;
+      min-width: 0;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+    }
+
+    .drawer-row,
+    .thread-row,
+    .admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .drawer-row > div > strong,
+    .thread-row > div > strong,
+    .admin-row > div > strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .drawer-row > div > span,
+    .thread-row > div > span,
+    .admin-row > div > span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .drawer-row.thread {
+      margin-left: 18px;
+      border-color: #b7dcd7;
+      background: #fbfefd;
+    }
+
+    .drawer-row.preview {
+      border-style: dashed;
+    }
+
+    .thread-row.closed {
+      opacity: 0.75;
+    }
+
+    .thread-row.archived {
+      opacity: 0.62;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 10px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .segmented button {
+      min-width: 0;
+      min-height: 31px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 760;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .state-panel {
+      display: none;
+    }
+
+    .state-panel.active {
+      display: grid;
+      gap: 10px;
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .matrix-card {
+      min-height: 132px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 14px;
+    }
+
+    .matrix-card strong {
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .matrix-card p {
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .section-head {
+        grid-template-columns: 1fr;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .matrix {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .page {
+        width: calc(100% - 24px);
+        max-width: 390px;
+        padding-top: 18px;
+      }
+
+      h1 {
+        font-size: 29px;
+        overflow-wrap: anywhere;
+      }
+
+      .tag-row {
+        gap: 6px;
+      }
+
+      .tag {
+        min-height: 28px;
+        padding: 4px 9px;
+        font-size: 12px;
+      }
+
+      .meta-grid,
+      .grid,
+      .matrix {
+        grid-template-columns: 1fr;
+      }
+
+      .caption {
+        min-height: 0;
+      }
+
+      .phone {
+        max-width: min(100%, 338px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="summary">
+        <h1>Threads mobile design spec</h1>
+        <p>A focused mobile package for Fluxer threads: start, preview, join, manage, and moderate sub-channel conversations from a message.</p>
+        <div class="tag-row">
+          <span class="tag teal">Issue #5</span>
+          <span class="tag">Mobile first</span>
+          <span class="tag">Sub-channel model</span>
+          <span class="tag">Admin safety</span>
+        </div>
+      </div>
+      <div class="meta-grid">
+        <div class="meta"><span>Bounty</span><strong>Threads</strong></div>
+        <div class="meta"><span>Scope</span><strong>Mobile visual design</strong></div>
+        <div class="meta"><span>Prototype</span><strong>Static HTML</strong></div>
+        <div class="meta"><span>Dependencies</span><strong>None</strong></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Core mobile states</h2>
+          <p>These screens translate the thread requirements into mobile states that can be reviewed before implementation. They keep threads close to the parent message while treating joined threads like channel rows.</p>
+        </div>
+        <p>The issue frames threads as standard sub-channels, not forums. This prototype preserves that mental model across message actions, drawer state, thread list management, and instance safety.</p>
+      </div>
+
+      <div class="grid">
+        <article class="phone-card">
+          <div class="caption">
+            <span>01 / Start from message</span>
+            <h3>Action rail and context menu converge</h3>
+            <p>The thread icon sits with message actions. If the message already owns a thread, the same control becomes Join thread.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="statusbar"><span>9:41</span><span>5G 84%</span></div>
+              <div class="appbar">
+                <button class="icon-btn" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <div class="app-title"><strong># general</strong><span>Kubuntu community</span></div>
+                <button class="icon-btn" aria-label="Threads"><svg class="icon" viewBox="0 0 24 24"><path d="M8 6h8M8 12h5M5 4h14v10H9l-4 4z"/></svg></button>
+              </div>
+              <div class="content">
+                <div class="message-list">
+                  <div class="message">
+                    <div class="message-head">
+                      <div><span class="avatar">H</span> <strong>Hazel</strong></div>
+                      <span>9:32 PM</span>
+                    </div>
+                    <p>We should split the release discussion from bug triage before this gets messy.</p>
+                    <div class="action-rail">
+                      <button class="rail-btn">Reply</button>
+                      <button class="rail-btn primary" id="startThreadButton">Start thread</button>
+                      <button class="rail-btn">Forward</button>
+                    </div>
+                  </div>
+                  <div class="thread-card">
+                    <div class="row-head"><strong>Release plan</strong><span>2m ago</span></div>
+                    <p>Latest from Megan: I can take checklist cleanup.</p>
+                    <div class="row-head"><span>Megan</span><span class="badge blue">3 messages</span></div>
+                  </div>
+                  <div class="message">
+                    <div class="message-head">
+                      <div><span class="avatar">M</span> <strong>Megan</strong></div>
+                      <span>9:38 PM</span>
+                    </div>
+                    <p>I will post the final checklist in the thread.</p>
+                    <div class="action-rail">
+                      <button class="rail-btn">Reply</button>
+                      <button class="rail-btn primary">Join thread</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="sheet">
+                <div class="grabber"></div>
+                <div class="sheet-body">
+                  <h3>Start new thread</h3>
+                  <p>The first message is kept as parent context. Default lifetime is 7 days.</p>
+                  <div class="field"><label for="threadName">Thread name</label><input id="threadName" value="Release plan"></div>
+                  <div class="field"><label for="threadLife">Keep open for</label><select id="threadLife"><option>7 days</option><option>24 hours</option><option>30 days</option></select></div>
+                  <div class="parent-context"><strong>Parent message</strong><p>We should split the release discussion from bug triage before this gets messy.</p></div>
+                  <div class="notice">If permission changes before submit, keep this sheet open and show the denial inline.</div>
+                </div>
+                <div class="sticky-actions"><button class="btn full">Cancel</button><button class="btn primary full">Create thread</button></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="caption">
+            <span>02 / Thread view</span>
+            <h3>Thread behaves like a channel</h3>
+            <p>A pinned parent context block explains why the thread exists. Preview threads invite users to join or disappear on navigation.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="statusbar"><span>9:41</span><span>5G 84%</span></div>
+              <div class="appbar">
+                <button class="icon-btn" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <div class="app-title"><strong>Release plan</strong><span>Thread in #general</span></div>
+                <span class="badge">Preview</span>
+              </div>
+              <div class="content">
+                <div class="parent-context">
+                  <strong>Parent from Hazel</strong>
+                  <p>We should split the release discussion from bug triage before this gets messy.</p>
+                </div>
+                <div class="message-list">
+                  <div class="message">
+                    <div class="message-head"><div><span class="avatar">M</span> <strong>Megan</strong></div><span>9:40 PM</span></div>
+                    <p>I can take checklist cleanup and docs screenshots.</p>
+                  </div>
+                  <div class="message">
+                    <div class="message-head"><div><span class="avatar">J</span> <strong>Joey</strong></div><span>9:41 PM</span></div>
+                    <p>Joining here so we can keep the main channel readable.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="composer">
+                <input value="Message Release plan">
+                <button class="btn primary" aria-label="Send"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+              </div>
+              <div class="sticky-actions"><button class="btn primary full" id="joinButton">Join thread</button></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="caption">
+            <span>03 / Channel drawer</span>
+            <h3>Joined persists, preview is temporary</h3>
+            <p>Joined threads sit indented under the parent channel. Previewed threads are visibly temporary and vanish on navigation.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="statusbar"><span>9:41</span><span>5G 84%</span></div>
+              <div class="appbar">
+                <button class="icon-btn" aria-label="Menu"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+                <div class="app-title"><strong>Kubuntu</strong><span>Channel drawer</span></div>
+              </div>
+              <div class="content">
+                <div class="drawer-list">
+                  <div class="drawer-row"><div><strong># general</strong><span>Parent channel</span></div><span class="badge blue">Open</span></div>
+                  <div class="drawer-row thread"><div><strong>Release plan</strong><span>Joined, open</span></div><span class="badge">Thread</span></div>
+                  <div class="drawer-row thread preview"><div><strong>QA triage</strong><span>Preview only</span></div><span class="badge amber">Preview</span></div>
+                  <div class="drawer-row"><div><strong># bugs</strong><span>12 unread</span></div><span class="badge red">12</span></div>
+                  <div class="drawer-row thread"><div><strong>Crash logs</strong><span>Closed, readable</span></div><span class="badge amber">Closed</span></div>
+                  <div class="drawer-row"><div><strong># design</strong><span>Quiet</span></div><span class="badge">Idle</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="caption">
+            <span>04 / Thread list sheet</span>
+            <h3>Topbar thread icon opens all threads</h3>
+            <p>All channel threads are browsable, including closed and archived. Actions depend on user role and thread state.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="statusbar"><span>9:41</span><span>5G 84%</span></div>
+              <div class="appbar">
+                <button class="icon-btn" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <div class="app-title"><strong># general</strong><span>Thread list</span></div>
+                <button class="icon-btn" aria-label="Threads"><svg class="icon" viewBox="0 0 24 24"><path d="M8 6h8M8 12h5M5 4h14v10H9l-4 4z"/></svg></button>
+              </div>
+              <div class="content"></div>
+              <div class="sheet">
+                <div class="grabber"></div>
+                <div class="sheet-body">
+                  <h3>Threads in #general</h3>
+                  <p>Ordered by latest message while this sheet is opened.</p>
+                  <div class="thread-list">
+                    <div class="thread-row"><div><strong>Release plan</strong><span>Megan: checklist cleanup</span></div><span class="badge blue">Open</span></div>
+                    <div class="thread-row closed"><div><strong>QA triage</strong><span>Closed, can reopen by message</span></div><span class="badge amber">Closed</span></div>
+                    <div class="thread-row archived"><div><strong>Old launch notes</strong><span>Archived by Alex</span></div><span class="badge red">Archived</span></div>
+                  </div>
+                </div>
+                <div class="sticky-actions"><button class="btn full">Join selected</button><button class="btn primary full">Open</button></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="caption">
+            <span>05 / Manage actions</span>
+            <h3>Role-aware state controls</h3>
+            <p>The same action sheet handles leaving for members and open, close, archive, unarchive, delete for moderators.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="statusbar"><span>9:41</span><span>5G 84%</span></div>
+              <div class="appbar">
+                <div class="app-title"><strong>Thread actions</strong><span>Release plan</span></div>
+              </div>
+              <div class="content">
+                <div class="segmented" id="stateTabs">
+                  <button class="active" data-state="open">Open</button>
+                  <button data-state="closed">Closed</button>
+                  <button data-state="archived">Archived</button>
+                </div>
+                <div class="state-panel active" data-panel="open">
+                  <div class="thread-row"><div><strong>Release plan</strong><span>Joined and open</span></div><span class="badge blue">Open</span></div>
+                  <button class="btn full">Leave thread</button>
+                  <button class="btn full">Close thread</button>
+                  <button class="btn full">Archive thread</button>
+                </div>
+                <div class="state-panel" data-panel="closed">
+                  <div class="thread-row closed"><div><strong>QA triage</strong><span>Closed, readable, can reopen</span></div><span class="badge amber">Closed</span></div>
+                  <button class="btn full">Leave thread</button>
+                  <button class="btn primary full">Open thread</button>
+                  <button class="btn full">Archive thread</button>
+                </div>
+                <div class="state-panel" data-panel="archived">
+                  <div class="thread-row archived"><div><strong>Old launch notes</strong><span>Archived, moderator only</span></div><span class="badge red">Archived</span></div>
+                  <button class="btn primary full">Unarchive thread</button>
+                  <button class="btn danger full">Delete thread</button>
+                  <div class="notice">Normal members do not see Leave on archived threads.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="caption">
+            <span>06 / Admin safety</span>
+            <h3>ThreadID is a first-class moderation target</h3>
+            <p>Message Tools resolves a thread and links parent channel, thread, creator, and community from the mobile admin view.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="statusbar"><span>9:41</span><span>5G 84%</span></div>
+              <div class="appbar">
+                <button class="icon-btn" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <div class="app-title"><strong>Browse Thread</strong><span>Message Tools</span></div>
+              </div>
+              <div class="content">
+                <div class="field"><label for="threadId">ThreadID or ChannelID</label><input id="threadId" value="1729385520014"></div>
+                <div class="admin-list" style="margin-top:10px">
+                  <div class="admin-row"><div><strong>Thread</strong><span>Release plan - 1729385520014</span></div><span class="badge blue">Open</span></div>
+                  <div class="admin-row"><div><strong>Parent channel</strong><span>#general - 98110012</span></div><span class="badge">Link</span></div>
+                  <div class="admin-row"><div><strong>Started by</strong><span>Hazel, user 1488</span></div><span class="badge">User</span></div>
+                  <div class="admin-row"><div><strong>Community</strong><span>Kubuntu - 4401</span></div><span class="badge">Link</span></div>
+                  <div class="admin-row"><div><strong>Messages</strong><span>12 visible, 1 deleted</span></div><span class="badge amber">Audit</span></div>
+                </div>
+                <div class="sticky-actions" style="position:static;padding:10px 0 0;border:0;background:transparent"><button class="btn full">Browse parent</button><button class="btn danger full">Delete thread</button></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Implementation matrix</h2>
+          <p>The mobile design depends on these product and backend decisions being explicit before implementation starts.</p>
+        </div>
+      </div>
+      <div class="matrix">
+        <div class="matrix-card"><strong>Creation permission</strong><p>Hide start actions without permission, then recheck permission again at submit time.</p></div>
+        <div class="matrix-card"><strong>Drawer visibility</strong><p>Show joined threads persistently and preview threads temporarily under their parent channels.</p></div>
+        <div class="matrix-card"><strong>Thread events</strong><p>Emit create, join, leave, close, open, archive, unarchive, delete, and message events for bots.</p></div>
+        <div class="matrix-card"><strong>Safety browsing</strong><p>Admin tools resolve ThreadID directly and retain deleted-thread metadata for moderation windows.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const joinButton = document.getElementById("joinButton");
+    if (joinButton) {
+      joinButton.addEventListener("click", () => {
+        joinButton.textContent = "Joined";
+        joinButton.classList.remove("primary");
+      });
+    }
+
+    const tabs = document.getElementById("stateTabs");
+    if (tabs) {
+      const buttons = [...tabs.querySelectorAll("button")];
+      const panels = [...document.querySelectorAll("[data-panel]")];
+      tabs.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-state]");
+        if (!button) return;
+        buttons.forEach((item) => item.classList.toggle("active", item === button));
+        panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === button.dataset.state));
+      });
+    }
+  </script>
+</body>
+</html>
